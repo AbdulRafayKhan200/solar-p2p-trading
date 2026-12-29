@@ -1,0 +1,47 @@
+body{margin:0;font-family:"Trebuchet MS",sans-serif;background:#eef4f8;color:#10273d}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:#10273d;color:#fff;padding:20px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;box-sizing:border-box}
+.brand{font-size:22px}
+nav{display:flex;flex-direction:column;gap:6px;flex:1}
+nav button{background:none;border:0;color:#cfe0ee;text-align:left;margin:0;padding:12px}
+nav button span{margin-right:10px}
+nav button.on,nav button:hover{background:#ffb703;color:#10273d}
+main{padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.title{display:flex;align-items:center;gap:12px}.title h1{margin:0}
+.title span{background:#219653;color:#fff;border-radius:20px;padding:4px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.stats .card{border-top:5px solid #ffb703}.stats .card:nth-child(2){border-color:#219653}
+.stats .card:nth-child(3){border-color:#8ecae6}.stats .card:nth-child(4){border-color:#fb8500}
+.stats h2{margin:10px 0}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 16px #10273d14;min-width:0;animation:in .4s}
+.login{max-width:320px;margin:10vh auto;display:grid;gap:10px;text-align:center}
+input,select,button{font:inherit;padding:9px 12px;margin:4px;border:1px solid #9bb0c1;border-radius:8px}
+button{background:#ffb703;color:#10273d;cursor:pointer;transition:.15s}button:hover{transform:translateY(-2px)}
+a{cursor:pointer;text-decoration:underline}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #dde6ee}tr:hover{background:#f5f9fc}
+.toast{position:fixed;right:16px;bottom:16px;background:#10273d;color:#fff;padding:12px 18px;border-radius:8px;cursor:pointer;z-index:9}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:700px){
+.app{display:block}
+aside{height:auto;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:12px;gap:8px;z-index:5}
+nav{order:3;flex-basis:100%;flex-direction:row;overflow-x:auto}
+nav button{white-space:nowrap;padding:8px}
+main{padding:12px}}
+
+/* animations */
+main>*,main section,main form.card{animation:in .5s both}
+.stats .card{animation:in .5s both;transition:transform .25s,box-shadow .25s}
+.stats .card:nth-child(2){animation-delay:.1s}
+.stats .card:nth-child(3){animation-delay:.2s}
+.stats .card:nth-child(4){animation-delay:.3s}
+.stats .card:hover{transform:translateY(-6px);box-shadow:0 12px 24px #10273d26}
+nav button{transition:background .25s,padding-left .25s}
+nav button:hover{transform:none;padding-left:18px}
+.brand{animation:glow 2.5s ease-in-out infinite alternate}
+tr{transition:background .2s}
+.toast{animation:slide .4s}
+.login{animation:pop .5s both}
+@keyframes glow{to{text-shadow:0 0 14px #ffb703}}
+@keyframes slide{from{opacity:0;transform:translateX(60px)}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

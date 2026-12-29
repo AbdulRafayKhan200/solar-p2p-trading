@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar P2P Trading</title>
+<style>
+  body{margin:0;font-family:"Trebuchet MS",sans-serif;background:#eef4f8;color:#10273d}
+  header{background:#10273d;color:#fff;padding:24px;border-bottom:8px solid #ffb703}
+  main{max-width:760px;margin:auto;padding:16px}
+  section{margin-bottom:28px}
+  input,button{font:inherit;padding:9px 12px;border:1px solid #9bb0c1;border-radius:4px}
+  button{background:#ffb703;border-color:#10273d;cursor:pointer}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  td,th{padding:9px;border-bottom:1px solid #d5e0e8;text-align:left}
+  .wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><h1>Sell your extra sunlight</h1><button id="connect">Connect MetaMask</button></header>
+<main>
+  <p id="status">Connect your wallet to start.</p>
+  <section><h2>My account</h2>
+    <p id="me">Not connected</p>
+    <button id="withdraw">Withdraw earnings</button>
+  </section>
+  <section><h2>Sell energy</h2>
+    <input id="units" type="number" min="1" step="1" placeholder="Units (kWh)">
+    <input id="price" type="number" min="0" step="0.0001" placeholder="ETH per kWh">
+    <button id="sell">List for sale</button>
+  </section>
+  <section><h2>Market</h2><div class="wrap"><table>
+    <thead><tr><th>Seller</th><th>kWh</th><th>ETH/kWh</th><th></th></tr></thead>
+    <tbody id="offers"></tbody>
+  </table></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+<script src="config.js"></script>
+<script>
+const ABI = [
+  "function energy(address) view returns (uint256)",
+  "function earnings(address) view returns (uint256)",
+  "function offers(uint256) view returns (address seller,uint256 units,uint256 price,bool active)",
+  "function offerCount() view returns (uint256)",
+  "function createOffer(uint256,uint256)",
+  "function buy(uint256,uint256) payable",
+  "function cancel(uint256)",
+  "function withdraw()"
+];
+let contract, account;
+const $ = (id) => document.getElementById(id);
+const say = (t) => $("status").textContent = t;
+
+async function connect() {
+  if (!window.ethereum) return say("Install the MetaMask extension first.");
+  await ethereum.request({ method: "wallet_addEthereumChain", params: [{
+    chainId: "0x7a69", chainName: "Hardhat Local", rpcUrls: ["http://127.0.0.1:8545"],
+    nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 } }] });
+  const signer = await new ethers.BrowserProvider(ethereum).getSigner();
+  account = await signer.getAddress();
+  contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+  await refresh();
+  say("Connected.");
+}
+
+async function refresh() {
+  $("me").textContent = `${account.slice(0, 8)}… | Energy: ${await contract.energy(account)} kWh | Earnings: ${ethers.formatEther(await contract.earnings(account))} ETH`;
+  $("offers").replaceChildren();
+  const n = Number(await contract.offerCount());
+  for (let i = 0; i < n; i++) {
+    const o = await contract.offers(i);
+    if (!o.active) continue;
+    const row = $("offers").insertRow();
+    for (const v of [o.seller.slice(0, 8) + "…", o.units, ethers.formatEther(o.price)]) row.insertCell().textContent = v;
+    const b = document.createElement("button");
+    const mine = o.seller === account;
+    b.textContent = mine ? "Cancel" : "Buy";
+    b.onclick = () => {
+      if (mine) return send(() => contract.cancel(i));
+      const q = BigInt(Math.max(0, parseInt(prompt("How many kWh?", o.units)) || 0));
+      if (q) send(() => contract.buy(i, q, { value: q * o.price }));
+    };
+    row.insertCell().append(b);
+  }
+}
+
+async function send(action) {
+  if (!contract) return say("Connect your wallet first.");
+  try {
+    say("Confirm in MetaMask…");
+    await (await action()).wait();
+    await refresh();
+    say("Transaction complete.");
+  } catch (e) { say("Failed: " + (e.reason || e.shortMessage || e.message)); }
+}
+
+$("connect").onclick = () => connect().catch((e) => say("Failed: " + e.message));
+$("sell").onclick = () => send(() => contract.createOffer(BigInt($("units").value), ethers.parseEther($("price").value)));
+$("withdraw").onclick = () => send(() => contract.withdraw());
+window.ethereum?.on("accountsChanged", () => connect());
+</script>
+</body>
+</html>

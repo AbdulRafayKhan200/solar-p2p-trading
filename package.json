@@ -1,0 +1,9 @@
+{
+  "name": "solar-p2p",
+  "private": true,
+  "devDependencies": {
+    "hardhat": "2.22.17",
+    "@nomicfoundation/hardhat-ethers": "3.0.8",
+    "ethers": "6.13.4"
+  }
+}

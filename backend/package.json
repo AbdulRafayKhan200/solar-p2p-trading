@@ -1,0 +1,12 @@
+{
+  "name": "solar-backend",
+  "private": true,
+  "scripts": { "start": "node --env-file=.env server.js", "test": "node --env-file=.env --test integration.test.js" },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.5",
+    "ethers": "6.13.4",
+    "express": "5.1.0",
+    "jsonwebtoken": "9.0.2"
+  }
+}
